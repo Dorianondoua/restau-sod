@@ -21,7 +21,7 @@ const MOTION = [
 ];
 const SCROLL = [
   ["Hero", "Pinned, fades and drops 30 px while Delivery slides over it. Snaps to Delivery after 8% of scroll."],
-  ["Delivery", "The film restarts each time the section enters."],
+  ["Delivery", "The film loops without a cut and plays only while it is on screen."],
   ["Goals", "Cards rise 150 px, one after the other."],
   ["Partners", "400vh sticky, scrub 1.05. The 3D camera flies to four landmarks and the card follows."],
   ["Meal plans", "Drag, arrow keys, elastic settle over 0.8 s."],
@@ -30,7 +30,7 @@ const SCROLL = [
   ["Kitchen to table", "200vh sticky. The bag scales up to match the next shot, then the scene dissolves."],
   ["Join", "Vegetables fly in from depth in random order, reviews slide in from 300 px."],
 ];
-const IMAGES = ["hero", "delivery", "kitchen", "table", "bowl-chicken", "bowl-southwest", "pro", "athlete", "family", "chef"];
+const IMAGES = ["hero", "delivery", "kitchen", "table", "bowl-chicken", "bowl-southwest", "pro", "athlete", "family", "chef", "truck", "box", "meal-salmon", "meal-peruvian", "meal-spinach", "meal-shrimp", "meal-tofu", "meal-juice"];
 
 export default function DesignSystem() {
   return (
@@ -42,7 +42,7 @@ export default function DesignSystem() {
       <section><h2>Typography</h2><p className="ds-note">Satoshi Variable, 300 to 900. Sizes are for a 1920 px screen and scale with the viewport.</p>
         {TYPE.map(([name, token, weight, px]) => <div className="ds-type" key={token}><code>{name}<br />{px} px, {weight}</code><p style={{ fontSize: `var(${token})`, fontWeight: weight }}>Eat local, eat healthy</p></div>)}</section>
 
-      <section><h2>Components</h2><div className="ds-row"><Cta href="#" label="Get Started" /><Cta href="#" label="Order Now" clear /><span className="pill">Ingredients that matter</span><span className="pill is-dot">Clean Eating</span><Tag label="Grains" img="ing-quinoa" /><Tag label="Fruit" img="ing-apple" /></div></section>
+      <section><h2>Components</h2><div className="ds-row"><Cta href="#" label="Get Started" /><Cta href="#" label="Order Now" clear /><span className="pill">Ingredients that matter</span><span className="pill is-dot">Clean Eating</span><Tag label="Grains" img="ing-quinoa" /><Tag label="Fruit" img="ing-apple" /><button className="button">Add to cart</button><button className="button" disabled>Disabled</button></div></section>
 
       <section><h2>Corner radius</h2><div className="ds-row">{RADII.map(([name, token, px]) => <div className="glass ds-radius" key={token} style={{ borderRadius: `var(${token})` }}>{name}, {px} px</div>)}</div></section>
 

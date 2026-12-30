@@ -2,12 +2,16 @@
 
 import Lenis from "lenis";
 import { useEffect } from "react";
-import { createCity } from "@/lib/city";
+import { mountCity } from "@/lib/city-view";
 import { Draggable, Flip, gsap, ScrollTrigger } from "@/lib/gsap";
 
 const LINE = "M0.5 1H31.5";
 const WAVE = "M0.5 4.2C4.6 8.9 11.9 8.9 16 4.2L16.4 3.9C20.7 0 27.3 0.2 31.5 4.2";
 const PRELOAD = ["hero", "delivery", "bowl-chicken", "kitchen", "table", "pro", "athlete", "family", "chef"];
+/** The opening curtain only plays once per visit, not on every return to the home page. */
+let introPlayed = false;
+/** The hero is pinned, so its measured position is not where it starts: it is always the top of the page. */
+const targetOf = (hash: string) => (hash === "#top" || hash === "#hero" ? 0 : hash);
 const $$ = (s: string) => gsap.utils.toArray<HTMLElement>(s);
 
 /** Loads the key images and reports the progress from 0 to 100. Never blocks for more than 6 s. */
@@ -47,7 +51,7 @@ function partners(landscape: boolean, city: { set(f: number): void }) {
   const cam = { f: 0 };
   const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".partners-sticky", start: "top top", end: "bottom bottom", scrub: 1.05 } });
   const fly = (f: number, duration: number, at: number) => tl.to(cam, { f, duration, ease: "power1.inOut", onUpdate: () => city.set(cam.f) }, at);
-  const swap = (from: number, at: number) => tl.to(cards[from], { autoAlpha: 0, duration: 0.3 }, at).to(cards[from + 1], { autoAlpha: 1, duration: 0.3 }, at);
+  const swap = (from: number, at: number) => tl.to(cards[from], { autoAlpha: 0, duration: 0.3 }, at).to(cards[from + 1], { autoAlpha: 1, duration: 0.3 }, at + 0.3);
   gsap.set(cards.slice(1), { autoAlpha: 0 });
 
   fly(1, 1.7, 0.3); fly(2, 2, 3); fly(3, 1.7, 6); fly(4, 1.8, 8.2);
@@ -128,7 +132,7 @@ export function Motion() {
     lenis.stop();
     let alive = true;
 
-    const city = createCity(document.querySelector<HTMLCanvasElement>(".partners-canvas")!);
+    const city = mountCity(document.querySelector<HTMLElement>(".partners-canvas")!, !reduced);
     const mm = gsap.matchMedia();
     mm.add({ landscape: "(orientation: landscape)", portrait: "(orientation: portrait)" }, (ctx) => {
       const landscape = Boolean(ctx.conditions?.landscape);
@@ -140,13 +144,16 @@ export function Motion() {
       return off;
     });
 
-    const video = document.querySelector<HTMLVideoElement>(".delivered-video")!;
-    const play = () => {
-      video.currentTime = 0;
-      video.play().catch(() => {});
-    };
-    if (reduced) document.querySelectorAll("video").forEach((v) => { v.autoplay = false; v.pause(); });
-    else mm.add("all", () => { ScrollTrigger.create({ trigger: ".delivered", start: "top bottom", end: "bottom top", onEnter: play, onEnterBack: play, onLeave: () => video.pause(), onLeaveBack: () => video.pause() }); });
+    // Videos load and play only once they start to enter the screen. Until then the poster image shows.
+    const videos = new IntersectionObserver(
+      (entries) => entries.forEach(({ target, isIntersecting }) => {
+        const video = target as HTMLVideoElement;
+        if (isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }),
+      { rootMargin: "-1% 0px" },
+    );
+    if (!reduced) document.querySelectorAll(".home video").forEach((v) => videos.observe(v));
 
     // Draggable reviews and the "Drag" cursor.
     const slider = document.querySelector<HTMLElement>(".join-slider")!;
@@ -162,14 +169,17 @@ export function Motion() {
     slider.addEventListener("pointermove", follow);
 
     const onClick = (e: MouseEvent) => {
-      const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!link) return;
+      const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/#"], a[href="#top"]');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // Handled here and hidden from next/link, which would jump instead of scrolling. The menu closes itself.
       e.preventDefault();
+      e.stopPropagation();
+      window.dispatchEvent(new Event("closemenu"));
       lenis.start();
-      lenis.scrollTo(link.hash, { duration: 1.5, lock: true, force: true });
+      lenis.scrollTo(targetOf(link.hash), { duration: 1.5, lock: true, force: true });
     };
     const onMenu = (e: Event) => ((e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start());
-    document.addEventListener("click", onClick);
+    window.addEventListener("click", onClick, true);
 
     const number = document.querySelector(".loader-number")!;
     const intro = gsap.context(() => {});
@@ -185,8 +195,13 @@ export function Motion() {
       ScrollTrigger.refresh();
       window.addEventListener("menu", onMenu);
       intro.add(() => {
-        const tl = gsap.timeline({ defaults: { ease: "loader" }, onComplete: () => lenis.start() });
-        if (reduced) return void tl.to(".loader", { autoAlpha: 0, duration: 0.2 });
+        const start = () => {
+          introPlayed = true;
+          lenis.start();
+          if (location.hash.length > 1 && document.querySelector(location.hash)) lenis.scrollTo(targetOf(location.hash), { immediate: true, force: true });
+        };
+        const tl = gsap.timeline({ defaults: { ease: "loader" }, onComplete: start });
+        if (reduced || introPlayed) return void tl.to(".loader", { autoAlpha: 0, duration: 0.25 });
         tl.to(".loader-text span", { autoAlpha: 0, yPercent: 100, stagger: 0.05, duration: 0.6 }, 0.9)
           .to(".loader-apple, .loader-circles, .loader-gradient", { autoAlpha: 0, duration: 0.6 }, 1.1)
           .to(".loader-layer.is-black, .loader-layer.is-orange", { yPercent: 100, duration: 1.3, stagger: 0.03 }, 1.4)
@@ -201,7 +216,8 @@ export function Motion() {
     return () => {
       alive = false;
       window.removeEventListener("menu", onMenu);
-      document.removeEventListener("click", onClick);
+      window.removeEventListener("click", onClick, true);
+      videos.disconnect();
       slider.removeEventListener("pointermove", follow);
       drag.kill();
       intro.revert();

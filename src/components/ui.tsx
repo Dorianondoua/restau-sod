@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BRAND } from "@/lib/content";
 
 const STRIPES = ["M4 44C24 32 60 30 96 38", "M4 56C22 45 48 45 66 47", "M8 78C32 60 64 58 96 64", "M22 98C38 76 66 70 94 78"];
@@ -25,13 +26,13 @@ export function Apple({ id, mono = false }: { id: string; mono?: boolean }) {
 
 export function Logo() {
   return (
-    <a href="#hero" className="logo" aria-label={`${BRAND.full}, home`}>
+    <Link href="/#hero" className="logo" aria-label={`${BRAND.full}, home`}>
       <Apple id="logo-apple" />
       <span>
         {BRAND.a}
         <b>{BRAND.b}</b>
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -45,14 +46,14 @@ export function Arrow() {
 
 export function Cta({ href, label, clear = false }: { href: string; label: string; clear?: boolean }) {
   return (
-    <a href={href} className={`cta${clear ? " is-clear" : ""}`}>
+    <Link href={href} className={`cta${clear ? " is-clear" : ""}`}>
       <span className="cta-icon">
         <Arrow />
       </span>
       <span className="cta-text">
         <span data-label={label}>{label}</span>
       </span>
-    </a>
+    </Link>
   );
 }
 

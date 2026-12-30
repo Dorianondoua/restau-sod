@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { countOf, useCart } from "@/lib/cart";
 import { MARKERS, MENU, NAV } from "@/lib/content";
 import { Apple, Cta, Logo } from "./ui";
 
@@ -26,12 +28,18 @@ export function Loader() {
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const count = countOf(useCart());
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const close = () => setOpen(false);
     window.addEventListener("keydown", onKey);
+    window.addEventListener("closemenu", close);
     document.documentElement.toggleAttribute("data-menu", open);
     window.dispatchEvent(new CustomEvent("menu", { detail: open }));
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("closemenu", close);
+    };
   }, [open]);
 
   return (
@@ -44,18 +52,17 @@ export function Navbar() {
           </button>
         </div>
         <nav className="nav-center" aria-label="Main">
-          {NAV.map((l) => <a key={l.label} href={l.href}><span data-label={l.label}>{l.label}</span></a>)}
+          {NAV.map((l) => <Link key={l.label} href={l.href}><span data-label={l.label}>{l.label}</span></Link>)}
         </nav>
         <div className="nav-side is-right">
-          <a className="nav-customer" href="#footer">Current Customer?</a>
-          <Cta href="#bowl" label="Order Now" clear />
+          <Cta href={count ? "/checkout" : "/menu"} label={count ? `Cart (${count})` : "Order Now"} clear />
         </div>
       </header>
       <div className="menu" id="menu" inert={!open}>
         <ul>
           {MENU.map((l, i) => (
             <li key={l.label} style={{ transitionDelay: open ? `${0.15 + i * 0.05}s` : "0s" }}>
-              <a href={l.href} onClick={() => setOpen(false)}>{l.label}</a>
+              <Link href={l.href} onClick={() => setOpen(false)}>{l.label}</Link>
             </li>
           ))}
         </ul>

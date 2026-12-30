@@ -1,15 +1,14 @@
-import { Loader, Markers, Navbar } from "@/components/Chrome";
+import { Loader, Markers } from "@/components/Chrome";
 import { Bowl, Design, Goals } from "@/components/Interactive";
 import { Motion } from "@/components/Motion";
-import { Action, Delivered, Footer, Hero, Join, Partners, Quality } from "@/components/Sections";
+import { Action, Delivered, Hero, Join, Partners, Quality } from "@/components/Sections";
 
 export default function Home() {
   return (
     <>
       <Loader />
-      <Navbar />
       <Markers />
-      <main>
+      <main className="home">
         <Hero />
         <Delivered />
         <Goals />
@@ -20,7 +19,6 @@ export default function Home() {
         <Quality />
         <Join />
       </main>
-      <Footer />
       <Motion />
     </>
   );

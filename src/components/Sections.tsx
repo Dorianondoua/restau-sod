@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { BRAND, FLOATING, HERO_TAGS, MENU, PARTNERS, REVIEWS } from "@/lib/content";
 import { Arrow, Cta, Tag } from "./ui";
 
@@ -9,7 +10,7 @@ export function Hero() {
         <p className="hero-tagline">It&apos;s a Lifestyle</p>
         <h1 className="hero-h1">EAT local, EAT healthy, {BRAND.full}.</h1>
         <div className="hero-stage">
-          <video className="hero-video" src="/videos/hero.mp4" poster="/images/hero.webp" autoPlay muted loop playsInline aria-hidden="true" />
+          <video className="hero-video" src="/videos/hero.mp4" poster="/images/hero.webp" muted loop playsInline preload="none" aria-hidden="true" />
           {HERO_TAGS.map((t) => <Tag key={t.label} {...t} />)}
         </div>
         <div className="hero-bottom">
@@ -17,7 +18,7 @@ export function Hero() {
           <h2>From Our Kitchen to Your Door</h2>
           <p>Healthy eating made effortless. Fuel your body and free your time.</p>
         </div>
-        <a className="hero-contact" href="#footer">Contact Us</a>
+        <Link className="hero-contact" href="/contact">Contact Us</Link>
       </div>
     </section>
   );
@@ -26,7 +27,7 @@ export function Hero() {
 export function Delivered() {
   return (
     <section className="delivered" id="delivered" data-marker>
-      <video className="delivered-video" src="/videos/delivery.mp4" poster="/images/delivery.webp" muted playsInline preload="auto" aria-hidden="true" />
+      <video className="delivered-video" src="/videos/delivery.mp4" poster="/images/delivery.webp" muted loop playsInline preload="none" aria-hidden="true" />
       <h2 className="h-xl">Homemade Meals, Delivered Daily</h2>
       <div className="glass delivered-card">
         <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28V15M15 17C6 17 2 12 2 5c8 0 13 4 13 12Zm0-4c0-6 4-10 12-10 0 7-4 11-12 11Z" fill="currentColor" stroke="currentColor" /></svg>
@@ -41,7 +42,7 @@ export function Partners() {
   return (
     <div className="partners-sticky" id="partners" data-marker>
       <section className="partners">
-        <canvas className="partners-canvas" aria-hidden="true" />
+        <div className="partners-canvas" aria-hidden="true" />
         <h2 className="h-xl partners-h2">Reputable partners that {BRAND.full}</h2>
         <div className="glass partners-card">
           {PARTNERS.map((p) => (
@@ -77,7 +78,7 @@ export function Action() {
           <div className="h-action action-line">
             <span>In</span>
             <div className="action-slot">
-              <div className="action-target"><video src="/videos/showreel.mp4" poster="/images/chef.webp" autoPlay muted loop playsInline aria-hidden="true" /></div>
+              <div className="action-target"><video src="/videos/showreel.mp4" poster="/images/chef.webp" muted loop playsInline preload="none" aria-hidden="true" /></div>
             </div>
             <span className="is-orange">Action</span>
           </div>
@@ -118,7 +119,7 @@ export function Join() {
         <h3>It&apos;s a Lifestyle</h3>
         <h2>Are you ready to {BRAND.full}?</h2>
         <p>Customize Your Plan, or Let Us Choose For You.</p>
-        <Cta href="#bowl" label="Get Started" />
+        <Cta href="/menu" label="Get Started" />
       </div>
       <div className="join-slider">
         <div className="join-track">
@@ -139,13 +140,13 @@ export function Footer() {
   return (
     <footer className="footer" id="footer">
       <div className="footer-top">
-        <ul>{MENU.map((l) => <li key={l.label}><a href={l.href}>{l.label}</a></li>)}</ul>
+        <ul>{MENU.map((l) => <li key={l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul>
         <ul className="is-contact"><li>hello@example.com</li><li>+00 000 000 000</li><li>1 Example Street, Your City</li></ul>
         <ul className="is-contact"><li>Facebook</li><li>Instagram</li><li>Tiktok</li></ul>
       </div>
       <div className="footer-bottom">
         <p className="footer-brand">{BRAND.full}</p>
-        <a className="footer-up" href="#hero" aria-label="Back to top"><Arrow /></a>
+        <a className="footer-up" href="#top" aria-label="Back to top"><Arrow /></a>
         <p className="footer-legal">© {BRAND.full}. All rights reserved</p>
       </div>
     </footer>

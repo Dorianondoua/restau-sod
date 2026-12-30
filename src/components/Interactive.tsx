@@ -6,6 +6,13 @@ import { BOWLS, GOALS, PROFILES } from "@/lib/content";
 import { Draggable, gsap } from "@/lib/gsap";
 import { Arrow, Cta, Tag } from "./ui";
 
+/** Dumbbell, heart and scale, one per goal. */
+const GOAL_ICONS = [
+  "M2 9v6M5 6v12M8.5 4.5v15M15.5 4.5v15M19 6v12M22 9v6M8.5 12h7",
+  "M12 20S3 14.5 3 8.5A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.5C21 14.5 12 20 12 20Z",
+  "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM7.5 10a5.5 5.5 0 0 1 9 0l-2.5 1.800h-4ZM12 10.5l1-2.200",
+];
+
 export function Goals() {
   const [active, setActive] = useState(2);
   return (
@@ -19,7 +26,7 @@ export function Goals() {
           <div className={`goal${i === active ? " is-active" : ""}`} key={g.title}>
             <div className="goal-inner">
               <button className="goal-top" aria-expanded={i === active} onClick={() => setActive(i)}>
-                <span className="goal-title"><i />{g.title}</span>
+                <span className="goal-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={GOAL_ICONS[i]} /></svg>{g.title}</span>
                 <span className="goal-ring" aria-hidden="true">
                   <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="37" /><circle cx="40" cy="40" r="37" pathLength={100} strokeDasharray={`${g.percent} 100`} /></svg>
                   {g.percent}%
@@ -111,7 +118,7 @@ export function Design() {
           <article key={i} className={`flick${i === active ? " is-active" : ""}`} inert={i !== active}>
             <div className="flick-media">
               <img src={`/images/${c.img}.webp`} alt="" draggable={false} />
-              <div className="flick-info"><h3>{c.title}</h3><p>{c.text}</p><Cta href="#bowl" label="View Meals" /></div>
+              <div className="flick-info"><h3>{c.title}</h3><p>{c.text}</p><Cta href="/menu" label="View Meals" /></div>
             </div>
           </article>
         ))}

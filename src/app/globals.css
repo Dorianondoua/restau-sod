@@ -18,9 +18,9 @@
   --fs-lg: 6rem;
   --fs-md: 5rem;
   --fs-sm: 3rem;
-  --fs-ui: 2rem;
-  --fs-body: 1.8rem;
-  --fs-note: max(1.4rem, 9px);
+  --fs-ui: max(2rem, 14px);
+  --fs-body: max(1.8rem, 13px);
+  --fs-note: max(1.4rem, 11px);
 
   --r-lg: 5rem;
   --r-md: 3.5rem;

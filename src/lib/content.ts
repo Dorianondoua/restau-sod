@@ -2,19 +2,19 @@
 export const BRAND = { a: "EAT", b: "naked", full: "EATnaked" };
 
 export const NAV = [
-  { label: "About", href: "#kitchen" },
-  { label: "FAQs", href: "#goals" },
-  { label: "Community", href: "#partners" },
-  { label: "Contact", href: "#footer" },
+  { label: "Menu", href: "/menu" },
+  { label: "Bowl Builder", href: "/bowl-builder" },
+  { label: "Kitchen", href: "/#kitchen" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const MENU = [
-  { label: "Home", href: "#hero" },
-  { label: "Delivery", href: "#delivered" },
-  { label: "Goals", href: "#goals" },
-  { label: "Partners", href: "#partners" },
-  { label: "Bowl Builder", href: "#bowl" },
-  { label: "Our Kitchen", href: "#kitchen" },
+  { label: "Home", href: "/#hero" },
+  { label: "Menu", href: "/menu" },
+  { label: "Bowl Builder", href: "/bowl-builder" },
+  { label: "Goals", href: "/#goals" },
+  { label: "Our Kitchen", href: "/#kitchen" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const MARKERS = ["Fresh", "Source", "Goals", "Trusted", "Lifestyle", "Ingredients", "Our Family", "Table"];

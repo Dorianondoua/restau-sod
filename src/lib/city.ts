@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { box, buildingMaterial, glowTexture, instanced, rng } from "./buildings";
 import { PARTNERS } from "./content";
 
 /** Camera stops along the scroll: overview, then one per partner. `f` runs from 0 to 4. */
@@ -7,14 +8,6 @@ const DISTANCE = [48, 25, 25, 25, 25];
 const ANGLE = [0.78, 0.55, 0.95, 0.7, 1.1];
 /** Moves the landmark aside (share of the width) to leave room for the card, in landscape only. */
 const SHIFT = [0, -0.05, 0.12, -0.15, -0.15];
-
-/** Seeded random, so the city is the same on every load. */
-function rng(seed: number) {
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-}
 
 function landmark(index: number) {
   const group = new THREE.Group();
@@ -55,7 +48,8 @@ function landmark(index: number) {
   return group;
 }
 
-export function createCity(canvas: HTMLCanvasElement) {
+/** Has no access to the page, so it can run in a worker: `city-view.ts` passes the size and visibility. */
+export function createCity(canvas: HTMLCanvasElement | OffscreenCanvas, animated = true) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -64,7 +58,7 @@ export function createCity(canvas: HTMLCanvasElement) {
   scene.fog = new THREE.Fog("#0b0b0b", 30, 78);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 160);
 
-  scene.add(new THREE.HemisphereLight("#a3a7b0", "#0b0b0b", 1.1));
+  scene.add(new THREE.HemisphereLight("#a3a7b0", "#30343f", 1.2));
   const sun = new THREE.DirectionalLight("#e8ebf2", 1.9);
   sun.position.set(-22, 34, 12);
   sun.castShadow = true;
@@ -73,31 +67,60 @@ export function createCity(canvas: HTMLCanvasElement) {
   Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, far: 100 });
   scene.add(sun);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "#14161b", roughness: 0.95 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: "#14161b" }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
   const random = rng(20260);
+  const isReserved = (x: number, z: number, w: number, d: number) => TARGETS.slice(1).some((t) => Math.abs(t.x - x) < w && Math.abs(t.z - z) < d);
   const boxes: THREE.Matrix4[] = [];
-  const put = (x: number, y: number, z: number, w: number, h: number, d: number) =>
-    boxes.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y + h / 2, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d)));
   for (let x = -46; x <= 46; x += 2.3) {
     for (let z = -46; z <= 46; z += 2.3) {
       const street = Math.abs(((x + 200) % 13.8) - 6.9) < 1.1 || Math.abs(((z + 200) % 16.1) - 8) < 1.1;
-      const reserved = TARGETS.slice(1).some((t) => Math.abs(t.x - x) < 4.6 && Math.abs(t.z - z) < 4.4);
-      if (street || reserved) continue;
+      if (street || isReserved(x, z, 4.6, 4.4)) continue;
       const h = 0.7 + random() ** 2.4 * 5.4;
       const w = 1.4 + random() * 0.6;
       const d = 1.4 + random() * 0.6;
-      put(x, 0, z, w, h, d);
-      if (random() > 0.45) put(x + (random() - 0.5) * 0.6, h, z + (random() - 0.5) * 0.6, w * 0.35, 0.2 + random() * 0.5, d * 0.35);
+      boxes.push(box(x, 0, z, w, h, d), box(x, h, z, w + 0.06, 0.07, d + 0.06));
+      if (random() > 0.35) boxes.push(box(x + (random() - 0.5) * 0.6, h, z + (random() - 0.5) * 0.6, w * 0.35, 0.25 + random() * 0.5, d * 0.35));
+      if (h > 4) boxes.push(box(x, h, z, 0.05, 1.3, 0.05));
     }
   }
-  const city = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "#33353a", roughness: 0.82 }), boxes.length);
-  boxes.forEach((m, i) => city.setMatrixAt(i, m));
+  const city = instanced(new THREE.BoxGeometry(1, 1, 1), buildingMaterial("#383b42", 0.09), boxes);
   city.castShadow = city.receiveShadow = true;
   scene.add(city);
+
+  // Traffic: soft white and red lights that run along the streets.
+  const lanes = [-27.5, -13.7, 0.1, 13.9, 27.7].map((at) => ({ at, alongX: false })).concat([-30.9, -14.9, 1.2, 17.3, 33.4].map((at) => ({ at, alongX: true })));
+  const cars = Array.from({ length: 90 }, (_, i) => {
+    const direction = random() > 0.5 ? 1 : -1;
+    return { ...lanes[i % lanes.length], direction, start: random() * 92, speed: 2.4 + random() * 2.2 };
+  });
+  const glow = glowTexture();
+  const traffic = instanced(
+    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }),
+    cars.map(() => new THREE.Matrix4()),
+  );
+  traffic.frustumCulled = false;
+  cars.forEach((car, i) => traffic.setColorAt(i, new THREE.Color(car.direction > 0 ? "#ffe0b0" : "#ff4a30")));
+  scene.add(traffic);
+  const matrix = new THREE.Matrix4();
+  const drive = (seconds: number) => {
+    cars.forEach((car, i) => {
+      const run = ((((car.start + car.direction * car.speed * seconds) % 92) + 92) % 92) - 46;
+      const side = car.at + car.direction * 0.45;
+      const x = car.alongX ? run : side;
+      const z = car.alongX ? side : run;
+      // Two streets cross a landmark: the car disappears while it is inside.
+      const size = isReserved(x, z, 3.6, 3) ? 0 : 1;
+      matrix.makeScale((car.alongX ? 1.9 : 0.75) * size, 1, (car.alongX ? 0.75 : 1.9) * size).setPosition(x, 0.12, z);
+      traffic.setMatrixAt(i, matrix);
+    });
+    traffic.instanceMatrix.needsUpdate = true;
+  };
+  drive(0);
 
   PARTNERS.forEach((_, i) => {
     const mark = landmark(i);
@@ -110,8 +133,13 @@ export function createCity(canvas: HTMLCanvasElement) {
   const look = new THREE.Vector3();
   let current = 0;
   let queued = 0;
+  let ready = false;
+  let w = 0;
+  let h = 0;
+  let density = 1;
   const render = () => {
     queued = 0;
+    if (!ready || !w || !h) return;
     const i = Math.min(3, Math.floor(current));
     const t = THREE.MathUtils.smoothstep(current - i, 0, 1);
     look.lerpVectors(TARGETS[i], TARGETS[i + 1], t);
@@ -121,7 +149,6 @@ export function createCity(canvas: HTMLCanvasElement) {
     const angle = THREE.MathUtils.lerp(ANGLE[i], ANGLE[i + 1], t);
     camera.position.set(look.x + Math.sin(angle) * distance * 0.72, look.y + distance * 0.7, look.z + Math.cos(angle) * distance * 0.72);
     camera.lookAt(look);
-    const { clientWidth: w, clientHeight: h } = canvas;
     if (w > h) camera.setViewOffset(w, h, THREE.MathUtils.lerp(SHIFT[i], SHIFT[i + 1], t) * w, 0, w, h);
     else camera.clearViewOffset();
     renderer.render(scene, camera);
@@ -129,27 +156,64 @@ export function createCity(canvas: HTMLCanvasElement) {
   const request = () => {
     if (!queued) queued = requestAnimationFrame(render);
   };
+  // Shaders compile in the background, so the page does not freeze.
+  let disposed = false;
+  renderer.compileAsync(scene, camera).then(() => {
+    if (disposed) return;
+    ready = true;
+    request();
+  });
+  // The traffic only runs while the section is on screen.
+  let visible = false;
+  let loop = 0;
+  let quality = 1;
+  let last = 0;
+  let average = 16;
+  const tick = (time: number) => {
+    loop = visible ? requestAnimationFrame(tick) : 0;
+    // Lowers the resolution step by step when the device cannot keep up. Long gaps are pauses, not slow frames.
+    const gap = time - last;
+    last = time;
+    if (gap < 250) average += (gap - average) * 0.05;
+    if (average > 19.5 && quality > 0.55) {
+      quality -= 0.15;
+      average = 16;
+      resize();
+    }
+    drive(time / 1000);
+    cancelAnimationFrame(queued);
+    render();
+  };
   const resize = () => {
-    const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(density, 1.75) * quality);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w < h ? 46 : 30;
     camera.updateProjectionMatrix();
     request();
   };
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
 
   return {
+    resize(width: number, height: number, pixelRatio: number) {
+      [w, h, density] = [width, height, pixelRatio];
+      resize();
+    },
+    show(value: boolean) {
+      visible = animated && value;
+      if (visible && !loop) loop = requestAnimationFrame(tick);
+    },
     set(f: number) {
       current = THREE.MathUtils.clamp(f, 0, 4);
       request();
     },
     dispose() {
+      disposed = true;
+      ready = false;
+      visible = false;
+      cancelAnimationFrame(loop);
       cancelAnimationFrame(queued);
-      observer.disconnect();
+      glow.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh) {
           o.geometry.dispose();

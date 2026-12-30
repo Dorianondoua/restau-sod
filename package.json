@@ -8,9 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "remotion:studio": "remotion studio src/remotion/index.ts",
-    "render:hero": "remotion render src/remotion/index.ts hero public/videos/hero.mp4 --crf=22 --muted",
-    "render:delivery": "remotion render src/remotion/index.ts delivery public/videos/delivery.mp4 --crf=22 --muted",
-    "render:showreel": "remotion render src/remotion/index.ts showreel public/videos/showreel.mp4 --crf=22 --muted"
+    "render:hero": "remotion render src/remotion/index.ts hero public/videos/hero.mp4 --muted --gl=angle --crf=24",
+    "render:delivery": "remotion render src/remotion/index.ts delivery public/videos/delivery.mp4 --muted --gl=angle --crf=24",
+    "render:showreel": "remotion render src/remotion/index.ts showreel public/videos/showreel.mp4 --muted --gl=angle --crf=24"
   },
   "dependencies": {
     "@remotion/player": "4.0.551",
