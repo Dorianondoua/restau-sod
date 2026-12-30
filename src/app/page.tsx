@@ -1,30 +1,27 @@
-import { ChapterDots, Loader, Nav } from "@/components/Chrome";
-import { Experience } from "@/components/Experience";
-import { Films } from "@/components/Films";
-import { Availability, Environment, Faq, Final, Footer, Pricing, Specs } from "@/components/Sections";
-import { Story } from "@/components/Story";
+import { Loader, Markers, Navbar } from "@/components/Chrome";
+import { Bowl, Design, Goals } from "@/components/Interactive";
+import { Motion } from "@/components/Motion";
+import { Action, Delivered, Footer, Hero, Join, Partners, Quality } from "@/components/Sections";
 
 export default function Home() {
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
       <Loader />
-      <Nav />
-      <ChapterDots />
-      <main id="main">
-        <Story />
-        <Films />
-        <Specs />
-        <Pricing />
-        <Availability />
-        <Environment />
-        <Faq />
-        <Final />
+      <Navbar />
+      <Markers />
+      <main>
+        <Hero />
+        <Delivered />
+        <Goals />
+        <Partners />
+        <Design />
+        <Bowl />
+        <Action />
+        <Quality />
+        <Join />
       </main>
       <Footer />
-      <Experience />
+      <Motion />
     </>
   );
 }

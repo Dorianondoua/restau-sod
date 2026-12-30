@@ -1,0 +1,30 @@
+.ds { max-width: 160rem; margin-inline: auto; padding: 12rem 4rem; display: grid; gap: 12rem; }
+.ds header { display: flex; align-items: center; gap: 3rem; }
+.ds-apple { width: 10rem; }
+.ds h1 { font-size: var(--fs-h1); font-weight: 700; }
+.ds section { display: grid; gap: 3rem; min-width: 0; }
+.ds h2 { font-size: var(--fs-md); }
+.ds code, .ds figcaption, .ds-note { font-family: inherit; font-size: max(1.6rem, 12px); line-height: 1.4; color: #ffffffa6; }
+.ds-colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3rem 2rem; }
+.ds-colors div { display: grid; gap: 0.5rem; }
+.ds-colors i { height: 14rem; margin-bottom: 1rem; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.ds-colors b, .ds-motion b { font-weight: 500; font-size: var(--fs-ui); }
+.ds-type { display: grid; grid-template-columns: 20rem 1fr; align-items: center; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.ds-type p { line-height: 1.1; overflow-wrap: anywhere; }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3rem; }
+.ds-radius { display: grid; place-items: center; width: 26rem; height: 14rem; }
+.ds-motion { display: grid; grid-template-columns: 14rem 40rem 1fr 1fr; align-items: center; gap: 3rem; }
+.ds-motion div { padding: 1rem; border-radius: var(--r-pill); background: var(--glass-soft); }
+.ds-motion i { display: block; width: 4rem; height: 4rem; border-radius: 50%; background: var(--orange); animation: ds-slide 1.8s infinite alternate; }
+@keyframes ds-slide { to { transform: translateX(34rem); } }
+.ds-scroll div { display: grid; grid-template-columns: 24rem 1fr; padding-block: 1.8rem; border-top: 1px solid var(--line); line-height: 1.4; }
+.ds-scroll dt { font-weight: 500; }
+.ds-scroll dd { color: #ffffffb3; }
+.ds-media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem 2rem; }
+.ds-media img, .ds-media video { aspect-ratio: 16 / 9; height: auto; border-radius: var(--r-sm); background: #000; }
+.ds-media figcaption { margin-top: 1rem; }
+@media (orientation: portrait) {
+  .ds { padding: 6rem 2rem; gap: 7rem; }
+  .ds-colors, .ds-media { grid-template-columns: 1fr 1fr; }
+  .ds-type, .ds-motion, .ds-scroll div { grid-template-columns: 1fr; gap: 1rem; }
+}

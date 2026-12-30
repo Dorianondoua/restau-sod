@@ -1,88 +1,79 @@
-import { LINKS } from "@/lib/data";
-import { CHAPTERS } from "@/lib/story/chapters";
+"use client";
+
+import { useEffect, useState } from "react";
+import { MARKERS, MENU, NAV } from "@/lib/content";
+import { Apple, Cta, Logo } from "./ui";
 
 export function Loader() {
   return (
-    <div
-      className="loader"
-      id="loader"
-      role="progressbar"
-      aria-label="Loading iPhone Duo"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={0}
-    >
-      <div className="loader__count" aria-hidden="true">
-        <span id="loader-num">0</span>
+    <div className="loader" role="status" aria-label="Loading">
+      <div className="loader-layer is-orange" />
+      <div className="loader-layer is-black" />
+      <div className="loader-circles" aria-hidden="true">
+        <i /><i /><i />
       </div>
-      <p className="loader__label">iPhone Duo</p>
+      <div className="loader-gradient" />
+      <div className="loader-center">
+        <div className="loader-apple">
+          <Apple id="loader-mono" mono />
+          <div className="loader-fill"><Apple id="loader-color" /></div>
+        </div>
+        <p className="loader-text"><span className="loader-number">0</span><span>%</span></p>
+      </div>
     </div>
   );
 }
 
-const sections = [
-  { label: "Overview", goto: "hero" },
-  { label: "Display", goto: "display" },
-  { label: "Design", goto: "durability" },
-  { label: "Cameras", goto: "cameras" },
-  { label: "Performance", goto: "chip" },
-  { label: "Colors", goto: "colors" },
-  { label: "Specs", href: "#specs" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
-];
+export function Navbar() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.documentElement.toggleAttribute("data-menu", open);
+    window.dispatchEvent(new CustomEvent("menu", { detail: open }));
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-export function Nav() {
   return (
-    <header className="nav" id="nav">
-      <a className="nav__brand" href="#top" aria-label="iPhone Duo, back to top">
-        iPhone Duo
-      </a>
-      <nav className="nav__links" aria-label="Sections">
+    <>
+      <header className="navbar">
+        <div className="nav-side">
+          <Logo />
+          <button className="burger" aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
+            <i /><i />
+          </button>
+        </div>
+        <nav className="nav-center" aria-label="Main">
+          {NAV.map((l) => <a key={l.label} href={l.href}><span data-label={l.label}>{l.label}</span></a>)}
+        </nav>
+        <div className="nav-side is-right">
+          <a className="nav-customer" href="#footer">Current Customer?</a>
+          <Cta href="#bowl" label="Order Now" clear />
+        </div>
+      </header>
+      <div className="menu" id="menu" inert={!open}>
         <ul>
-          {sections.map((s) => (
-            <li key={s.label}>
-              {s.goto ? (
-                <a href="#story" data-goto={s.goto} data-section={s.goto}>
-                  {s.label}
-                </a>
-              ) : (
-                <a href={s.href} data-section={s.href}>
-                  {s.label}
-                </a>
-              )}
+          {MENU.map((l, i) => (
+            <li key={l.label} style={{ transitionDelay: open ? `${0.15 + i * 0.05}s` : "0s" }}>
+              <a href={l.href} onClick={() => setOpen(false)}>{l.label}</a>
             </li>
           ))}
         </ul>
-      </nav>
-      <div className="nav__right">
-        <button className="nav__motion" id="motion-toggle" type="button" hidden>
-          Enable motion
-        </button>
-        <a className="btn btn--primary btn--sm" href={LINKS.buy}>
-          Buy
-        </a>
+        <p>We are always here<small>hello@example.com</small></p>
       </div>
-      <div className="nav__progress" aria-hidden="true">
-        <span id="nav-progress" />
-      </div>
-    </header>
+    </>
   );
 }
 
-/** Chapter dots pinned to the bottom of the screen. */
-export function ChapterDots() {
+export function Markers() {
   return (
-    <nav className="chapters" id="chapters" aria-label="Chapters">
-      <ol id="nav-dots">
-        {CHAPTERS.map((c) => (
-          <li key={c.id}>
-            <button type="button" className="nav__dot" data-chapter={c.id} aria-label={`Go to ${c.label}`}>
-              <span aria-hidden="true">{c.label}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <div className="markers" aria-hidden="true">
+      {MARKERS.map((m, i) => (
+        <div className={`marker${i ? "" : " is-active"}`} key={m}>
+          <span>{m}</span>
+          <svg viewBox="0 0 32 9"><path d="M0.5 1H31.5" fill="none" stroke="currentColor" /></svg>
+        </div>
+      ))}
+    </div>
   );
 }

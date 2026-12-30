@@ -11,4 +11,4 @@ Config.overrideWebpackConfig((config) => ({
 }));
 
 Config.setVideoImageFormat("jpeg");
-Config.setConcurrency(1);
+Config.setConcurrency(4);

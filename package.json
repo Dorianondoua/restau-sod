@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "remotion:studio": "remotion studio src/remotion/index.ts",
-    "render:promo": "remotion render src/remotion/index.ts promo out/promo.mp4",
-    "render:films": "remotion render src/remotion/index.ts duo-unfold public/assets/videos/duo-unfold.mp4 --gl=angle --crf=24 --muted && remotion render src/remotion/index.ts duo-turntable public/assets/videos/duo-turntable.mp4 --gl=angle --crf=24 --muted && remotion render src/remotion/index.ts duo-cameras public/assets/videos/duo-cameras.mp4 --gl=angle --crf=24 --muted"
+    "render:hero": "remotion render src/remotion/index.ts hero public/videos/hero.mp4 --crf=22 --muted",
+    "render:delivery": "remotion render src/remotion/index.ts delivery public/videos/delivery.mp4 --crf=22 --muted",
+    "render:showreel": "remotion render src/remotion/index.ts showreel public/videos/showreel.mp4 --crf=22 --muted"
   },
   "dependencies": {
     "@remotion/player": "4.0.551",
